@@ -84,6 +84,7 @@ export default function Home() {
   const form = useRef<HTMLDialogElement>(null);
   const customerInput = useRef<HTMLInputElement>(null);
   const pendingRef = useRef<Pending | null>(null);
+  const answerAttempt = useRef(0);
   const answer = useRecorder(5);
   pendingRef.current = pending;
 
@@ -221,21 +222,26 @@ export default function Home() {
   }
 
   async function listenForAnswer() {
-    if (!pendingRef.current || answer.phase !== "idle") return;
+    const bill = pendingRef.current;
+    if (!bill || answer.phase !== "idle") return;
+    const attempt = ++answerAttempt.current;
+    const stillCurrent = () => pendingRef.current === bill && answerAttempt.current === attempt;
     setAnswerNote(t.answerListening);
     try {
       const audio = await answer.start();
-      if (!audio || !pendingRef.current) { setAnswerNote(""); return; }
+      if (!stillCurrent()) return;
+      if (!audio) { setAnswerNote(""); return; }
       setAnswerNote(t.answerThinking);
       const reply = heardYesNo(await transcribe(audio, lang));
-      if (!pendingRef.current) return;
+      if (!stillCurrent()) return;
       if (reply === "yes") confirm();
       else if (reply === "no") editPending();
       else setAnswerNote(t.answerMissed);
-    } catch { setAnswerNote(t.answerMissed); }
+    } catch { if (stillCurrent()) setAnswerNote(t.answerMissed); }
   }
 
   function closeReview() {
+    answerAttempt.current++;
     stopSpeaking();
     answer.cancel();
     setAnswerNote("");

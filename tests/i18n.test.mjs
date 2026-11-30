@@ -33,6 +33,26 @@ test("read-back sentences speak in the chosen language", () => {
   assert.equal(STRINGS.te.readBack.balance("రాము", 0), "రాము బాకీ ఏమీ లేదు.");
 });
 
+test("the credit and payment examples work in order on a fresh ledger without a key", () => {
+  const expected = {
+    te: ["రాము", "పాలు", "బియ్యం"],
+    hi: ["रामू", "दूध", "चावल"],
+    en: ["Ramu", "milk", "rice"],
+  };
+  for (const [lang, [name, milk, rice]] of Object.entries(expected)) {
+    const [credit, payment] = STRINGS[lang].voice.examples;
+    const firstBill = parseVoiceCommand(credit.text, []);
+    assert.deepEqual(firstBill, {
+      ok: true, newCustomerName: name, kind: "credit", amount: "70",
+      items: [{ label: milk, amountPaise: 2000 }, { label: rice, amountPaise: 5000 }],
+    }, lang);
+    const customers = [{ id: "ramu", name: firstBill.newCustomerName }];
+    assert.deepEqual(parseVoiceCommand(payment.text, customers), {
+      ok: true, customerId: "ramu", kind: "payment", amount: "30",
+    }, lang);
+  }
+});
+
 test("problems are worded in the chosen language", () => {
   assert.equal(describe(new Problem("MIC_DENIED"), "hi"), STRINGS.hi.problems.MIC_DENIED);
   const twoPart = "అర్థం కాలేదు. / Not clear.";

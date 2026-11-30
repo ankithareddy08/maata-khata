@@ -65,6 +65,26 @@ test("spoken yes/no answers, with no winning over yes", () => {
   assert.equal(heardYesNo("hmm"), undefined);
 });
 
+test("a spoken refusal overrides save in Telugu, Hindi and English", () => {
+  for (const text of [
+    "సేవ్ చేయొద్దు", "సేవ్ చేయకు", "సేవ్ చేయవద్దు", "అవును, సేవ్ చెయ్యకండి", "హా, సేవ్ వద్దు",
+    "हाँ, सेव मत करो", "सेव नहीं करना",
+    "do not save", "yes, don’t save it", "DON'T SAVE", "no, save it",
+  ]) assert.equal(heardYesNo(text), "no", text);
+});
+
+test("a bill only saves after a complete affirmative reply", () => {
+  for (const text of [
+    "yesterday", "correction", "yes but the amount is wrong", "maybe save it", "is this correct?",
+    "yes?", "yes but wait a second", "సేవ్ చేయాలా?", "అవును కానీ మొత్తం ఎంత", "हाँ शायद",
+  ]) assert.notEqual(heardYesNo(text), "yes", text);
+
+  for (const text of [
+    "అవును.", "సేవ్ చేయండి", "సరే, సేవ్ చేయి", "हाँ, सेव करो।", "जी हाँ", "haan theek hai",
+    "Yes!", "Yes, save it.", "please save it",
+  ]) assert.equal(heardYesNo(text), "yes", text);
+});
+
 test("offline rule parser records 'gave' as a payment, not a bill", () => {
   assert.deepEqual(parseVoiceCommand("ramu gave 100", customers), { ok: true, customerId: "c1", kind: "payment", amount: "100" });
 });

@@ -127,7 +127,7 @@ export default function VoiceCapture({ lang, t, disabled, onOpenForm, onText }: 
 
         {typing ? <form className="type-box" onSubmit={(event) => { event.preventDefault(); if (typed.trim()) void run(typed.trim(), false); }}>
           <label className="sr-only" htmlFor="typed-text">{t.voice.type}</label>
-          <input id="typed-text" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={t.voice.typePlaceholder} autoFocus disabled={disabled || busy} />
+          <input id="typed-text" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={t.voice.examples[0].text} autoFocus disabled={disabled || busy} />
           <button className="send" type="submit" aria-label={t.review} disabled={!typed.trim() || disabled || busy}><Icon name="chevron" size={18} /></button>
           <p className="type-hint">{t.voice.typeHint}</p>
         </form> : <div className="speak-actions">
