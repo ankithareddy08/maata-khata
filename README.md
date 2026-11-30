@@ -30,7 +30,15 @@ The API key stays on the server. API routes only accept requests from the app's 
 
 ## Run it
 
-You need Node.js and a Sarvam AI API key (https://dashboard.sarvam.ai).
+**With Docker (one command):**
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000. The app starts without any key or `.env` file; voice then shows "not set up" and typing still works. To turn voice on, set `SARVAM_API_KEY` in your shell (or in a `.env` file beside `docker-compose.yml`) before starting.
+
+**Without Docker:** you need Node.js and a Sarvam AI API key (https://dashboard.sarvam.ai).
 
 ```powershell
 copy .env.example .env.local   # then paste your key after SARVAM_API_KEY=

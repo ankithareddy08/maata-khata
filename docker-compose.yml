@@ -1,0 +1,12 @@
+# Start Maata Khata with: docker compose up --build
+# Then open http://localhost:3000
+# The app starts without any key. Voice features need a Sarvam key; to enable them,
+# set SARVAM_API_KEY in your shell (or in a .env file next to this one) before starting.
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    restart: unless-stopped
